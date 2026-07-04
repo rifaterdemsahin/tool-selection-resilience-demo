@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" font-family="ui-monospace,SFMono-Regular,monospace" font-size="12">
+  <defs>
+    <marker id="arrowSeq" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#00d4aa"/>
+    </marker>
+    <marker id="arrowSeqRed" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e94560"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="800" fill="#0f0f23" rx="8"/>
+  <text x="500" y="35" text-anchor="middle" fill="#00d4aa" font-size="20" font-weight="bold">🔄 UML Sequence Diagram — Runtime Flow &amp; Error Escalation</text>
+
+  <!-- Lifelines -->
+  <line x1="70" y1="60" x2="70" y2="750" stroke="#333" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="240" y1="60" x2="240" y2="750" stroke="#333" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="410" y1="60" x2="410" y2="750" stroke="#333" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="580" y1="60" x2="580" y2="750" stroke="#333" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="750" y1="60" x2="750" y2="750" stroke="#333" stroke-width="2" stroke-dasharray="4,4"/>
+
+  <!-- Actors -->
+  <rect x="20" y="60" width="100" height="30" rx="4" fill="#1a1a2e" stroke="#a855f7"/>
+  <text x="70" y="80" text-anchor="middle" fill="#a855f7" font-size="11" font-weight="bold">demo.js</text>
+
+  <rect x="195" y="60" width="90" height="30" rx="4" fill="#1a2e1a" stroke="#00d4aa"/>
+  <text x="240" y="80" text-anchor="middle" fill="#00d4aa" font-size="11" font-weight="bold">Coordinator</text>
+
+  <rect x="355" y="60" width="110" height="30" rx="4" fill="#2d1f1f" stroke="#e94560"/>
+  <text x="410" y="80" text-anchor="middle" fill="#e94560" font-size="11" font-weight="bold">SubagentNaive</text>
+
+  <rect x="525" y="60" width="110" height="30" rx="4" fill="#1f2d1f" stroke="#00d4aa"/>
+  <text x="580" y="80" text-anchor="middle" fill="#00d4aa" font-size="11" font-weight="bold">SubagentResilient</text>
+
+  <rect x="710" y="60" width="80" height="30" rx="4" fill="#1a1a2e" stroke="#e94560"/>
+  <text x="750" y="80" text-anchor="middle" fill="#e94560" font-size="11" font-weight="bold">Tools</text>
+
+  <!-- NAIVE SCENARIO -->
+  <text x="180" y="120" fill="#e94560" font-size="14" font-weight="bold">❌ NAIVE SCENARIO (minimal tool descriptions)</text>
+
+  <!-- Step N1 -->
+  <line x1="70" y1="140" x2="240" y2="140" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrowSeq)"/>
+  <text x="155" y="135" text-anchor="middle" fill="#888" font-size="10">runWorkload(naive, queries)</text>
+
+  <!-- Step N2: process query -->
+  <line x1="240" y1="155" x2="410" y2="155" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrowSeq)"/>
+  <text x="325" y="150" text-anchor="middle" fill="#888" font-size="10">process("check order #ORD-12345")</text>
+
+  <!-- Step N3: extract identifier -->
+  <rect x="420" y="165" width="150" height="18" rx="3" fill="#1a1a2e" stroke="#555"/>
+  <text x="495" y="178" text-anchor="middle" fill="#888" font-size="9">extract: "ORD-12345"</text>
+
+  <!-- Step N4: naive tool selection (WRONG) -->
+  <rect x="420" y="190" width="350" height="36" rx="3" fill="#2d1f1f" stroke="#e94560"/>
+  <text x="595" y="203" text-anchor="middle" fill="#e94560" font-size="10" font-weight="bold">⚠️  naiveToolRouter("ORD-12345") → get_customer</text>
+  <text x="595" y="218" text-anchor="middle" fill="#e94560" font-size="9">reasons: minimal description "Retrieves customer information"</text>
+
+  <!-- Step N5: call wrong tool -->
+  <line x1="410" y1="235" x2="750" y2="235" stroke="#e94560" stroke-width="1.5" marker-end="url(#arrowSeqRed)"/>
+  <text x="580" y="230" text-anchor="middle" fill="#e94560" font-size="10">get_customer("ORD-12345")</text>
+
+  <!-- Step N6: tool detects wrong call -->
+  <rect x="425" y="245" width="310" height="18" rx="3" fill="#2d1f1f" stroke="#e94560"/>
+  <text x="580" y="258" text-anchor="middle" fill="#e94560" font-size="10">❌ FatalError: "Wrong tool called... use lookup_order"</text>
+
+  <!-- Step N7: escalate to coordinator -->
+  <line x1="410" y1="272" x2="240" y2="272" stroke="#e94560" stroke-width="1.5" marker-end="url(#arrowSeqRed)"/>
+  <text x="325" y="267" text-anchor="middle" fill="#e94560" font-size="10">❌ coordinatorIntervened=true</text>
+
+  <!-- Step N8: coordinator retries -->
+  <rect x="250" y="282" width="150" height="18" rx="3" fill="#2d1f1f" stroke="#e94560"/>
+  <text x="325" y="295" text-anchor="middle" fill="#e94560" font-size="10">🔄 Resend full context</text>
+
+  <!-- Summary box for naive -->
+  <rect x="70" y="315" width="850" height="35" rx="4" fill="#2d1f1f" stroke="#e94560" stroke-width="1"/>
+  <text x="500" y="333" text-anchor="middle" fill="#e94560" font-size="12" font-weight="bold">❌ Result: 1 coordinator intervention, ~500 tokens wasted on re-sending context to coordinator</text>
+
+  <!-- RESILIENT SCENARIO -->
+  <text x="180" y="385" fill="#00d4aa" font-size="14" font-weight="bold">✅ RESILIENT SCENARIO (expanded tool descriptions)</text>
+
+  <!-- Step R1 -->
+  <line x1="70" y1="405" x2="240" y2="405" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrowSeq)"/>
+  <text x="155" y="400" text-anchor="middle" fill="#888" font-size="10">runWorkload(resilient, queries)</text>
+
+  <!-- Step R2 -->
+  <line x1="240" y1="420" x2="580" y2="420" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrowSeq)"/>
+  <text x="410" y="415" text-anchor="middle" fill="#888" font-size="10">process("check order #ORD-12345")</text>
+
+  <!-- Step R3: extract -->
+  <rect x="590" y="430" width="150" height="18" rx="3" fill="#1a1a2e" stroke="#555"/>
+  <text x="665" y="443" text-anchor="middle" fill="#888" font-size="9">extract: "ORD-12345"</text>
+
+  <!-- Step R4: resilient tool selection (CORRECT) -->
+  <rect x="420" y="455" width="490" height="54" rx="3" fill="#1f2d1f" stroke="#00d4aa"/>
+  <text x="665" y="468" text-anchor="middle" fill="#00d4aa" font-size="10" font-weight="bold">✅ resilientToolRouter("ORD-12345") → lookup_order</text>
+  <text x="665" y="481" text-anchor="middle" fill="#00d4aa" font-size="9">pattern /^ORD-\d{5}$/ matched. Schema: "ONLY for ORD-XXXXX"</text>
+  <text x="665" y="494" text-anchor="middle" fill="#888" font-size="8">Expanded desc: examples=["check my order #ORD-12345"], negative_examples exclude CUST-*</text>
+
+  <!-- Step R5: call correct tool -->
+  <line x1="580" y1="518" x2="750" y2="518" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrowSeq)"/>
+  <text x="665" y="513" text-anchor="middle" fill="#00d4aa" font-size="10">lookup_order("ORD-12345")</text>
+
+  <!-- Step R6: success response -->
+  <rect x="425" y="528" width="310" height="18" rx="3" fill="#1f2d1f" stroke="#00d4aa"/>
+  <text x="580" y="541" text-anchor="middle" fill="#00d4aa" font-size="10">✅ Success: {type:"order", status:"shipped", total:12999}</text>
+
+  <!-- Step R7: return without coordinator -->
+  <line x1="580" y1="555" x2="240" y2="555" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrowSeq)"/>
+  <text x="410" y="550" text-anchor="middle" fill="#00d4aa" font-size="10">coordinatorIntervened=false ← 0 token overhead</text>
+
+  <!-- Transient error retry (resilient) -->
+  {#resilient retry section}
+  <text x="180" y="590" fill="#00d4aa" font-size="12" font-weight="bold">🔄 IF TRANSIENT ERROR OCCURS (5% chance):</text>
+
+  <line x1="580" y1="610" x2="750" y2="610" stroke="#e94560" stroke-width="1.5" marker-end="url(#arrowSeqRed)"/>
+  <text x="665" y="605" text-anchor="middle" fill="#e94560" font-size="10">lookup_order() throws TransientError</text>
+
+  <rect x="430" y="620" width="300" height="36" rx="3" fill="#1f2d1f" stroke="#00d4aa"/>
+  <text x="580" y="633" text-anchor="middle" fill="#00d4aa" font-size="10" font-weight="bold">🔄 Local Retry (max 3) — exponential backoff</text>
+  <text x="580" y="648" text-anchor="middle" fill="#888" font-size="9">Coordinator NOT involved — 0 tokens wasted</text>
+
+  <line x1="580" y1="665" x2="750" y2="665" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrowSeq)"/>
+  <text x="665" y="660" text-anchor="middle" fill="#00d4aa" font-size="10">Retry attempt 2 → ✅ success</text>
+
+  <!-- Summary box for resilient -->
+  <rect x="70" y="690" width="850" height="35" rx="4" fill="#1f2d1f" stroke="#00d4aa" stroke-width="1"/>
+  <text x="500" y="708" text-anchor="middle" fill="#00d4aa" font-size="12" font-weight="bold">✅ Result: 0 coordinator interventions, local retry resolves transient error without token waste</text>
+
+  <!-- Footer -->
+  <text x="500" y="780" text-anchor="middle" fill="#555" font-size="10">Generated by: Auto-Detect (Executing AI Assistant Model) — DeepSeek V4 Flash</text>
+</svg>

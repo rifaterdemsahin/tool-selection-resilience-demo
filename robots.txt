@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rifaterdemsahin.github.io/tool-selection-resilience-demo/sitemap.xml

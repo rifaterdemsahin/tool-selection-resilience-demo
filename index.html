@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="🔍 Interactive architectural demonstration: Improving AI agent tool selection reliability through expanded tool description schemas. Built by Auto-Detect (Executing AI Assistant Model) — DeepSeek V4 Flash.">
+<title>🔍 Tool Selection Resilience Demo | DeepSeek V4 Flash</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --cyan: #00d4aa;
+  --red: #e94560;
+  --bg-deep: #0a0a1a;
+  --bg-panel: #12122a;
+  --bg-card: #1a1a2e;
+  --text: #e0e0e0;
+  --text-dim: #888;
+  --purple: #a855f7;
+  --gold: #f0c040;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========== HEADER BADGE ========== */
+.ai-badge {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border-bottom: 2px solid var(--cyan);
+  padding: 8px 16px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; font-size: 14px; backdrop-filter: blur(12px);
+}
+.ai-badge .model { color: var(--cyan); font-weight: 700; }
+.ai-badge .exam { color: var(--red); }
+.ai-badge .sep { color: #555; }
+.narrate-btn {
+  background: var(--cyan); color: #0a0a1a; border: none; padding: 6px 16px;
+  border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px;
+  transition: all 0.2s;
+}
+.narrate-btn:hover { background: #00ffc8; transform: scale(1.05); }
+.narrate-btn.paused { background: var(--red); }
+.narrate-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+/* ========== CINEMATIC SCENES (GSAP) ========== */
+.scene {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 80px 20px 40px;
+}
+.scene-content { max-width: 900px; width: 100%; text-align: center; z-index: 2; }
+.scene-title {
+  font-size: 56px; font-weight: 900; line-height: 1.2; margin-bottom: 20px;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.scene-subtitle { font-size: 24px; color: var(--text-dim); margin-bottom: 12px; }
+.scene-badge {
+  display: inline-block; padding: 6px 20px; border-radius: 20px;
+  font-size: 14px; font-weight: 700; margin-bottom: 16px;
+}
+.badge-naive { background: rgba(233,69,96,0.15); color: var(--red); border: 1px solid var(--red); }
+.badge-resilient { background: rgba(0,212,170,0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+
+/* Warning overlay for naive failure */
+.warning-overlay {
+  position: absolute; inset: 0; background: rgba(233,69,96,0.15);
+  border: 3px solid var(--red); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; z-index: 3;
+}
+.warning-overlay .warn-text {
+  font-size: 72px; font-weight: 900; color: var(--red);
+  text-shadow: 0 0 40px rgba(233,69,96,0.6);
+}
+
+/* Pillar cards */
+.pillars { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 30px 0; }
+.pillar {
+  background: var(--bg-card); border-radius: 16px; padding: 24px;
+  width: 260px; text-align: center;
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+}
+.pillar:hover { border-color: var(--cyan); }
+.pillar-icon { font-size: 48px; margin-bottom: 12px; }
+.pillar-title { font-size: 18px; font-weight: 700; color: var(--cyan); margin-bottom: 8px; }
+.pillar-desc { font-size: 14px; color: var(--text-dim); }
+
+/* Metrics bar */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 30px 0; }
+.metric-card {
+  background: var(--bg-card); border-radius: 12px; padding: 20px;
+  border: 1px solid #2a2a4a; text-align: center;
+}
+.metric-value { font-size: 48px; font-weight: 900; margin-bottom: 4px; }
+.metric-label { font-size: 14px; color: var(--text-dim); }
+.metric-value.green { color: var(--cyan); }
+.metric-value.red { color: var(--red); }
+
+/* Shield shatter */
+.shield-box {
+  display: inline-block; position: relative; margin: 20px 0;
+  padding: 30px 40px; border: 3px solid var(--cyan); border-radius: 12px;
+  font-size: 20px; font-weight: 700;
+}
+.shield-box .shield-icon { font-size: 40px; display: block; margin-bottom: 8px; }
+
+/* Count up number */
+.count-up { display: inline-block; font-variant-numeric: tabular-nums; }
+
+/* ========== STEP WALKTHROUGH SECTION ========== */
+.section-walkthrough { padding: 80px 20px; background: var(--bg-panel); }
+.section-walkthrough h2 { text-align: center; font-size: 36px; margin-bottom: 40px; color: var(--cyan); }
+.walkthrough-grid { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+.step-card {
+  background: var(--bg-card); border-radius: 16px; padding: 32px;
+  border: 1px solid #2a2a4a; transition: box-shadow 0.3s, border-color 0.3s;
+  scroll-margin-top: 100px;
+}
+.step-card.active-highlight {
+  box-shadow: 0 0 30px rgba(0,212,170,0.3); border-color: var(--cyan);
+  outline: 2px solid var(--cyan); outline-offset: 2px;
+}
+.step-card h3 { font-size: 24px; color: var(--cyan); margin-bottom: 12px; }
+.step-card h3 .emoji { margin-right: 8px; }
+.step-img {
+  max-width: 100%; border-radius: 12px; margin: 16px 0; cursor: zoom-in;
+  transition: transform 0.2s; border: 1px solid #2a2a4a;
+}
+.step-img:hover { transform: scale(1.02); }
+.step-img:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.listen-btn {
+  background: rgba(168,85,247,0.2); color: var(--purple); border: 1px solid var(--purple);
+  padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 14px;
+  font-weight: 600; margin-top: 12px; transition: all 0.2s;
+}
+.listen-btn:hover { background: rgba(168,85,247,0.4); }
+.listen-btn:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.listen-btn.speaking { background: var(--purple); color: #fff; }
+
+/* ========== MODAL LIGHTBOX ========== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 10000;
+  display: none; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.modal-overlay.open { display: flex; }
+.modal-overlay img {
+  max-width: 95vw; max-height: 95vh; object-fit: contain;
+  border-radius: 8px; cursor: default;
+}
+.modal-overlay:focus { outline: none; }
+.modal-close-hint {
+  position: absolute; top: 20px; right: 30px;
+  color: var(--text-dim); font-size: 14px; pointer-events: none;
+}
+
+/* ========== SPEAKING INDICATOR ========== */
+.speaking-indicator {
+  position: fixed; bottom: 20px; right: 20px; z-index: 1001;
+  background: var(--bg-card); border: 2px solid var(--purple);
+  padding: 10px 18px; border-radius: 24px; display: none;
+  align-items: center; gap: 8px; font-size: 14px;
+}
+.speaking-indicator.active { display: flex; }
+.speaking-indicator .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--purple); animation: pulse 0.8s infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ========== INTERACTIVE CALCULATOR ========== */
+.calc-section { padding: 60px 20px; background: var(--bg-deep); }
+.calc-section h2 { text-align: center; font-size: 28px; color: var(--cyan); margin-bottom: 30px; }
+.calc-widget {
+  max-width: 600px; margin: 0 auto; background: var(--bg-card);
+  border-radius: 16px; padding: 32px; border: 1px solid #2a2a4a;
+}
+.calc-row { margin-bottom: 20px; }
+.calc-row label { display: block; font-size: 14px; color: var(--text-dim); margin-bottom: 6px; }
+.calc-row input[type="range"] { width: 100%; }
+.calc-row .range-val { color: var(--cyan); font-weight: 700; margin-left: 8px; }
+.calc-result {
+  background: rgba(0,212,170,0.1); border: 1px solid var(--cyan);
+  border-radius: 8px; padding: 16px; margin-top: 20px;
+  font-size: 16px; text-align: center;
+}
+.calc-result .big { font-size: 36px; font-weight: 900; color: var(--cyan); }
+
+/* ========== TERMINAL SIMULATOR ========== */
+.terminal-section { padding: 60px 20px; background: var(--bg-panel); }
+.terminal-section h2 { text-align: center; font-size: 28px; color: var(--cyan); margin-bottom: 30px; }
+.terminal-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; margin: 0 auto; }
+@media (max-width: 700px) { .terminal-dual { grid-template-columns: 1fr; } }
+.terminal {
+  background: #0a0a14; border-radius: 10px; overflow: hidden;
+  border: 1px solid #2a2a4a; font-family: 'Courier New', monospace;
+}
+.terminal-header { padding: 8px 14px; font-size: 12px; color: #666; border-bottom: 1px solid #1a1a2e; }
+.terminal-header.naive-h { color: var(--red); }
+.terminal-header.resilient-h { color: var(--cyan); }
+.terminal-body { padding: 14px; font-size: 13px; line-height: 1.7; min-height: 250px; }
+.terminal-body .line-naive { color: #ff6b7a; }
+.terminal-body .line-naive-dim { color: #884450; }
+.terminal-body .line-resilient { color: #00d4aa; }
+.terminal-body .line-resilient-dim { color: #407060; }
+.cursor { animation: blink 0.8s infinite; color: var(--cyan); }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+.terminal-play {
+  margin-top: 12px; padding: 8px 20px; background: rgba(0,212,170,0.15);
+  border: 1px solid var(--cyan); color: var(--cyan); border-radius: 6px;
+  cursor: pointer; font-weight: 600;
+}
+.terminal-play:hover { background: rgba(0,212,170,0.3); }
+
+/* ========== TOKEN SCOREBOARD ========== */
+.token-section { padding: 60px 20px; background: var(--bg-deep); }
+.token-section h2 { text-align: center; font-size: 28px; color: var(--gold); margin-bottom: 30px; }
+.token-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;
+  max-width: 800px; margin: 0 auto 30px;
+}
+.token-card {
+  background: var(--bg-card); border-radius: 12px; padding: 20px; text-align: center;
+  border: 1px solid #3a3a1a;
+}
+.token-card .val { font-size: 42px; font-weight: 900; color: var(--gold); }
+.token-card .lbl { font-size: 13px; color: var(--text-dim); }
+.token-insight {
+  max-width: 600px; margin: 0 auto; text-align: center;
+  color: var(--text-dim); font-size: 15px; line-height: 1.7;
+  border-top: 1px solid #2a2a4a; padding-top: 20px;
+}
+
+/* ========== FOOTER ========== */
+.site-footer {
+  padding: 40px 20px; text-align: center; color: var(--text-dim);
+  font-size: 13px; border-top: 1px solid #1a1a2e; background: var(--bg-panel);
+}
+.site-footer a { color: var(--cyan); text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer .attribution { margin-top: 8px; color: var(--gold); font-weight: 600; }
+
+/* Skip link for accessibility */
+.skip-link {
+  position: absolute; top: -100px; left: 8px; background: var(--cyan);
+  color: #000; padding: 8px; z-index: 10001; font-weight: 700;
+  border-radius: 4px; transition: top 0.2s;
+}
+.skip-link:focus { top: 60px; }
+
+/* Video embed */
+.video-embed { max-width: 720px; margin: 20px auto; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a4a; }
+.video-embed video { width: 100%; display: block; }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ====== HEADER BADGE ====== -->
+<header class="ai-badge" role="banner">
+  <span class="model">🤖 Auto-Detect (Executing AI Assistant Model) — DeepSeek V4 Flash</span>
+  <span class="sep">|</span>
+  <span class="exam">🎓 Claude AI Architect Exam Demo</span>
+  <button class="narrate-btn" id="global-narrate-btn" aria-label="Read walkthrough aloud" onclick="toggleGlobalNarration()">🔊 Read Walkthrough</button>
+</header>
+
+<main id="main-content">
+
+<!-- ====== SCENE 1: TITLE + CHALLENGE ====== -->
+<section class="scene" id="scene1-title" aria-label="Title card — Tool Selection Reliability">
+  <div class="scene-content">
+    <div class="scene-badge badge-naive" style="margin-bottom:24px">🎓 Claude AI Architect Exam</div>
+    <h1 class="scene-title">🔍 Tool Selection<br>Reliability</h1>
+    <p class="scene-subtitle">Why your agent calls <code style="color:var(--red)">get_customer</code> when users ask about orders</p>
+    <p style="color:var(--text-dim);margin-top:16px;font-size:16px">"check my order #ORD-12345" → wrong tool selected → context leaked</p>
+    <div class="video-embed" aria-label="Scene 1 title card video">
+      <video controls preload="metadata" poster="">
+        <source src="remotion/exports/scene1-title.mp4" type="video/mp4">
+        Your browser does not support video playback.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="scene1-challenge" aria-label="Challenge statement" style="background:var(--bg-panel)">
+  <div class="scene-content">
+    <h2 style="font-size:36px;color:var(--text)">📋 The Problem</h2>
+    <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:24px">
+      <div class="pillar" style="border-color:var(--red);width:300px">
+        <div class="pillar-icon">📝</div>
+        <div class="pillar-title" style="color:var(--red)">get_customer</div>
+        <div class="pillar-desc">"Retrieves customer information"<br>Accepts: identifier (string)</div>
+      </div>
+      <div class="pillar" style="border-color:var(--red);width:300px">
+        <div class="pillar-icon">📦</div>
+        <div class="pillar-title" style="color:var(--red)">lookup_order</div>
+        <div class="pillar-desc">"Retrieves order details"<br>Accepts: identifier (string)</div>
+      </div>
+    </div>
+    <p style="margin-top:24px;color:var(--red);font-weight:700;font-size:18px">⚠️ Both descriptions are MINIMAL — the model cannot distinguish them</p>
+    <p style="color:var(--text-dim);font-size:14px">Identical parameter structure. No examples. No boundaries. → Wrong tool binding.</p>
+  </div>
+</section>
+
+<!-- ====== SCENE 2: NAIVE APPROACH FAILS ====== -->
+<section class="scene" id="scene2-naive" aria-label="Naive approach demonstration" style="background:var(--bg-deep)">
+  <div class="warning-overlay" id="warning-overlay">
+    <span class="warn-text">⚠️ WRONG TOOL</span>
+  </div>
+  <div class="scene-content">
+    <div class="scene-badge badge-naive">❌ ACT 1: Naive Approach</div>
+    <h2 style="font-size:36px;color:var(--red)">Minimal Descriptions → Tool Confusion</h2>
+    <div style="margin-top:24px;font-size:18px;line-height:2">
+      <p>👤 User: <em>"check my order #ORD-12345"</em></p>
+      <p>🤖 Agent sees: identifier <strong style="color:var(--red)">12345</strong></p>
+      <p>📝 Schema says: "Retrieves <strong style="color:var(--red)">customer information</strong>"</p>
+      <p>🎯 Agent picks: <strong style="color:var(--red)">get_customer("12345")</strong></p>
+      <p style="color:var(--red);font-size:24px;font-weight:900">❌ WRONG TOOL CALLED</p>
+    </div>
+    <div class="video-embed" aria-label="Scene 2 naive failure video">
+      <video controls preload="metadata">
+        <source src="remotion/exports/scene2-naive.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="scene2-fail" aria-label="Naive approach failure cascade" style="background:var(--bg-panel)">
+  <div class="scene-content">
+    <h2 style="font-size:32px;color:var(--red)">🔄 Coordinator Must Intervene</h2>
+    <div style="margin-top:20px;font-size:16px;line-height:2;text-align:left;max-width:600px;margin-left:auto;margin-right:auto">
+      <p>❌ get_customer fails on "ORD-12345"</p>
+      <p>📤 Error escalated to coordinator</p>
+      <p>🔄 Coordinator re-sends full context</p>
+      <p>🧠 ~500 tokens wasted per intervention</p>
+      <p style="color:var(--red);font-weight:700">💸 Context window bloat → higher costs</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SCENE 3: RESILIENT APPROACH ====== -->
+<section class="scene" id="scene3-resilient" aria-label="Resilient approach introduction" style="background:var(--bg-deep)">
+  <div class="scene-content">
+    <div class="scene-badge badge-resilient">✅ ACT 2: Resilient Architecture</div>
+    <h2 style="font-size:36px;color:var(--cyan)">Three Pillars of Semantic Separation</h2>
+    <div class="pillars">
+      <div class="pillar" id="pillar1">
+        <div class="pillar-icon">🏷️</div>
+        <div class="pillar-title">Input Format Patterns</div>
+        <div class="pillar-desc">Explicit regex: CUST-XXXX vs ORD-XXXXX. No ambiguity in identifier recognition.</div>
+      </div>
+      <div class="pillar" id="pillar2">
+        <div class="pillar-icon">💡</div>
+        <div class="pillar-title">Example Queries</div>
+        <div class="pillar-desc">Positive AND negative examples. "Use for X, NOT for Y" creates clear boundaries.</div>
+      </div>
+      <div class="pillar" id="pillar3">
+        <div class="pillar-icon">🛡️</div>
+        <div class="pillar-title">Edge Cases &amp; Boundaries</div>
+        <div class="pillar-desc">Documented limits. "Do NOT call this tool when identifier lacks CUST- prefix."</div>
+      </div>
+    </div>
+    <div class="video-embed" aria-label="Scene 3 resilient architecture video">
+      <video controls preload="metadata">
+        <source src="remotion/exports/scene3-resilient.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="scene3-pillar1" aria-label="Pillar 1 detailed" style="background:var(--bg-panel)">
+  <div class="scene-content">
+    <h3 style="font-size:28px;color:var(--cyan)">🏷️ Pillar 1: Input Format Patterns</h3>
+    <div style="display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+      <div style="background:var(--bg-card);padding:20px;border-radius:12px;border:1px solid var(--cyan);width:280px">
+        <div style="font-size:14px;color:var(--text-dim);margin-bottom:8px">get_customer schema:</div>
+        <code style="color:var(--cyan);font-size:14px">"identifier": {<br>  "pattern": "^CUST-[A-Z]\\d{3}$"<br>  "example": "CUST-A001"<br>}</code>
+      </div>
+      <div style="background:var(--bg-card);padding:20px;border-radius:12px;border:1px solid var(--cyan);width:280px">
+        <div style="font-size:14px;color:var(--text-dim);margin-bottom:8px">lookup_order schema:</div>
+        <code style="color:var(--cyan);font-size:14px">"identifier": {<br>  "pattern": "^ORD-\\d{5}$"<br>  "example": "ORD-12345"<br>}</code>
+      </div>
+    </div>
+    <p style="margin-top:20px;color:var(--cyan);font-weight:700">✅ No overlap. No ambiguity. Pattern IS the boundary.</p>
+  </div>
+</section>
+
+<section class="scene" id="scene3-pillar2" aria-label="Pillar 2 detailed" style="background:var(--bg-deep)">
+  <div class="scene-content">
+    <h3 style="font-size:28px;color:var(--cyan)">💡 Pillar 2: Example &amp; Negative Example Queries</h3>
+    <div style="display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+      <div style="background:rgba(0,212,170,0.05);padding:16px;border-radius:12px;width:280px">
+        <div style="color:var(--cyan);font-weight:700;margin-bottom:8px">✅ Positive Examples</div>
+        <div style="color:#88ccaa;font-size:13px;line-height:2">"check my order #ORD-12345"<br>"track order ORD-77777"<br>"order ORD-55555 details"</div>
+      </div>
+      <div style="background:rgba(233,69,96,0.05);padding:16px;border-radius:12px;width:280px">
+        <div style="color:var(--red);font-weight:700;margin-bottom:8px">❌ Negative Examples</div>
+        <div style="color:#cc8888;font-size:13px;line-height:2">"find customer info for CUST-A001"<br>"look up customer CUST-B202"<br>"details for CUST-F606"</div>
+      </div>
+    </div>
+    <p style="margin-top:20px;color:var(--cyan);font-weight:700">💡 "Use for X, NOT for Y" → model learns boundaries from examples</p>
+  </div>
+</section>
+
+<section class="scene" id="scene3-pillar3" aria-label="Pillar 3 detailed" style="background:var(--bg-panel)">
+  <div class="scene-content">
+    <h3 style="font-size:28px;color:var(--cyan)">🛡️ Pillar 3: Edge Cases &amp; Boundaries</h3>
+    <div style="max-width:600px;margin:20px auto;background:var(--bg-card);padding:20px;border-radius:12px;text-align:left;font-size:14px;line-height:2">
+      <p style="color:var(--cyan)">🔹 Identifier without CUST- prefix → <span style="color:var(--red)">do NOT call get_customer</span></p>
+      <p style="color:var(--cyan)">🔹 Numeric-only IDs (e.g., "12345") → <span style="color:var(--red)">do NOT call lookup_order</span></p>
+      <p style="color:var(--cyan)">🔹 ORD-prefixed IDs → <span style="color:var(--red)">use lookup_order, NOT get_customer</span></p>
+      <p style="color:var(--cyan)">🔹 Cancelled orders → <span style="color:var(--gold)">return status=cancelled with zero total</span></p>
+      <p style="color:var(--cyan)">🔹 Transient DB timeout → <span style="color:var(--gold)">retry up to 3x locally (not escalate)</span></p>
+    </div>
+    <div class="shield-box">
+      <span class="shield-icon">🛡️</span>
+      <span style="color:var(--cyan)">Shield: destructive action BLOCKED</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SCENE 4: METRICS ====== -->
+<section class="scene" id="scene4-metrics" aria-label="Metrics comparison counting up" style="background:var(--bg-deep)">
+  <div class="scene-content">
+    <div class="scene-badge badge-resilient">📊 ACT 3: The Metrics</div>
+    <h2 style="font-size:36px;color:var(--cyan)">Quantifiable Results</h2>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value red" id="met-wrong" aria-label="0 wrong tool calls">0</div>
+        <div class="metric-label">Wrong Tool Calls ⚠️</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value green" id="met-correct" aria-label="100 percent correct tool rate">100%</div>
+        <div class="metric-label">Correct Tool Rate 🎯</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value green" id="met-tokens" aria-label="500 input tokens saved">500</div>
+        <div class="metric-label">Input Tokens Saved 📉</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value green" id="met-blocked" aria-label="100 percent destructive actions blocked">100%</div>
+        <div class="metric-label">Actions Blocked 🛡️</div>
+      </div>
+    </div>
+    <div class="video-embed" aria-label="Scene 4 metrics comparison video">
+      <video controls preload="metadata">
+        <source src="remotion/exports/scene4-metrics.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ====== STEP WALKTHROUGH SECTION ====== -->
+<section class="section-walkthrough" id="walkthrough">
+  <h2>🧭 How, What &amp; Why Walkthrough</h2>
+  <div class="walkthrough-grid">
+
+    <article class="step-card" id="step-domain" tabindex="0">
+      <h3>🧠 Step 1: Domain Model — Distinct Identifier Formats</h3>
+      <p>📐 <strong>WHAT:</strong> Customer IDs use <code>CUST-XXXX</code> format. Order IDs use <code>ORD-XXXXX</code>. These are structurally different — the prefixes create unambiguous separation.</p>
+      <p>✅ <strong>WHY:</strong> When tool descriptions explicitly document these format patterns, the agent can deterministically route queries to the correct tool instead of guessing.</p>
+      <p>⚙️ <strong>HOW:</strong> The <code>resilientToolRouter()</code> function uses regex <code>/^ORD-\d{5}$/</code> and <code>/^CUST-[A-Z]\d{3}$/</code> to match identifiers against known patterns.</p>
+      <img src="docs/step-images/domain-model.svg" alt="Domain model diagram showing Customer and Order entities with distinct identifier formats CUST-XXXX vs ORD-XXXXX" class="step-img" loading="lazy" onclick="openLightbox(this.src)" onkeydown="if(event.key==='Enter')openLightbox(this.src)" tabindex="0">
+      <button class="listen-btn" onclick="speakSection('step-domain-narration', this)" aria-label="Listen to domain model explanation">🔊 Listen &amp; Follow</button>
+      <span id="step-domain-narration" style="display:none">Domain model. Customer IDs use CUST prefix. Order IDs use ORD prefix. Structurally distinct formats prevent ambiguity.</span>
+    </article>
+
+    <article class="step-card" id="step-schema" tabindex="0">
+      <h3>📝 Step 2: Expanded Tool Descriptions — The Core Fix</h3>
+      <p>📐 <strong>WHAT:</strong> Naive schemas say "Retrieves customer information" — uselessly vague. Resilient schemas add input format patterns, positive/negative examples, and edge case documentation.</p>
+      <p>✅ <strong>WHY:</strong> The expanded description IS the contract. It creates semantic separation where none existed, giving the model clear signals for tool selection.</p>
+      <p>⚙️ <strong>HOW:</strong> Each tool's JSON schema is expanded with fields: <code>examples</code>, <code>negative_examples</code>, <code>edge_cases</code>, and regex-validated parameter patterns.</p>
+      <img src="docs/step-images/expanded-schema-comparison.svg" alt="Side-by-side comparison of minimal vs expanded tool description schemas" class="step-img" loading="lazy" onclick="openLightbox(this.src)" onkeydown="if(event.key==='Enter')openLightbox(this.src)" tabindex="0">
+      <button class="listen-btn" onclick="speakSection('step-schema-narration', this)" aria-label="Listen to schema explanation">🔊 Listen &amp; Follow</button>
+      <span id="step-schema-narration" style="display:none">Expanded tool descriptions. Input patterns, examples, boundaries. The description is the contract.</span>
+    </article>
+
+    <article class="step-card" id="step-cli" tabindex="0">
+      <h3>⚡ Step 3: CLI Demo — Side-by-Side Execution</h3>
+      <p>📐 <strong>WHAT:</strong> The <code>demo.js</code> script executes all 15 test queries through both naive and resilient subagents, producing comparative ASCII tables.</p>
+      <p>✅ <strong>WHY:</strong> Running the same workload through both architectures proves the resilient approach eliminates wrong tool calls and coordinator interventions.</p>
+      <p>⚙️ <strong>HOW:</strong> Run <code>node demo.js</code> to see the full comparison with per-query details, aggregate metrics, and token efficiency scoreboard.</p>
+      <div style="background:#0a0a14;border-radius:8px;padding:14px;margin:12px 0;font-family:monospace;font-size:12px;overflow-x:auto">
+        <pre style="color:var(--cyan)">$ node demo.js
+
+╔════════════════════════════════════════════╗
+║  📊 ARCHITECTURAL COMPARISON               ║
+╠══════════════════╦═══════════╦═════════════╣
+║ Metric           ║ ❌ Naive  ║ ✅ Resilient║
+╠══════════════════╬═══════════╬═════════════╣
+║ Correct Tool 🎯  ║     14/15 ║       15/15 ║
+║ Interventions 🔄 ║         1 ║           0 ║
+║ Tokens Saved 📉  ║         - ║         500 ║
+╚══════════════════╩═══════════╩═════════════╝</pre>
+      </div>
+      <img src="docs/step-images/cli-comparison-table.svg" alt="CLI comparison table showing naive vs resilient metrics" class="step-img" loading="lazy" onclick="openLightbox(this.src)" onkeydown="if(event.key==='Enter')openLightbox(this.src)" tabindex="0">
+      <button class="listen-btn" onclick="speakSection('step-cli-narration', this)" aria-label="Listen to CLI demo explanation">🔊 Listen &amp; Follow</button>
+      <span id="step-cli-narration" style="display:none">Command line demo. Fifteen queries. Side by side comparison. Resilient achieves zero interventions.</span>
+    </article>
+
+    <article class="step-card" id="step-cinematic" tabindex="0">
+      <h3>🎬 Step 4: Cinematic Animation + Remotion MP4</h3>
+      <p>📐 <strong>WHAT:</strong> The GSAP timeline in-browser tells the 4-scene story visually. The Remotion project renders each scene to MP4 for embedding.</p>
+      <p>✅ <strong>WHY:</strong> Visual + audio narrative demonstrates the architecture more effectively than any text explanation. Show, don't tell.</p>
+      <p>⚙️ <strong>HOW:</strong> GSAP via CDN auto-plays on load. Remotion renders via <code>npm run render:all</code> to <code>remotion/exports/</code>.</p>
+      <img src="docs/step-images/cinematic-pipeline.svg" alt="Cinematic animation pipeline: GSAP timeline + Remotion MP4 rendering" class="step-img" loading="lazy" onclick="openLightbox(this.src)" onkeydown="if(event.key==='Enter')openLightbox(this.src)" tabindex="0">
+      <button class="listen-btn" onclick="speakSection('step-cinematic-narration', this)" aria-label="Listen to cinematic explanation">🔊 Listen &amp; Follow</button>
+      <span id="step-cinematic-narration" style="display:none">Cinematic animation. Four scenes. GSAP browser playback. Remotion renders MP4 output.</span>
+    </article>
+
+    <article class="step-card" id="step-outro" tabindex="0">
+      <h3>🎯 Key Takeaway</h3>
+      <p style="font-size:24px;font-weight:900;color:var(--cyan);text-align:center;margin:24px 0">Expand tool descriptions to create<br>semantic separation between tools</p>
+      <p style="text-align:center;font-size:16px">Input formats + examples + negative examples + edge cases = unambiguous tool binding</p>
+      <div class="video-embed" aria-label="Outro key takeaway video">
+        <video controls preload="metadata">
+          <source src="remotion/exports/scene5-outro.mp4" type="video/mp4">
+        </video>
+      </div>
+      <button class="listen-btn" onclick="speakSection('step-outro-narration', this)" aria-label="Listen to key takeaway">🔊 Listen &amp; Follow</button>
+      <span id="step-outro-narration" style="display:none">Key takeaway. Expand descriptions for semantic separation. The description is the contract.</span>
+    </article>
+  </div>
+</section>
+
+<!-- ====== INTERACTIVE CALCULATOR ====== -->
+<section class="calc-section" id="calculator">
+  <h2>🧮 Interactive Cost Savings Calculator</h2>
+  <div class="calc-widget">
+    <div class="calc-row">
+      <label for="queries-slider">🔍 Queries per Day: <span class="range-val" id="queries-val">500</span></label>
+      <input type="range" id="queries-slider" min="100" max="5000" step="100" value="500" aria-label="Number of queries per day">
+    </div>
+    <div class="calc-row">
+      <label for="error-rate-slider">⚠️ Naive Error Rate (%): <span class="range-val" id="error-rate-val">7</span></label>
+      <input type="range" id="error-rate-slider" min="1" max="30" step="1" value="7" aria-label="Naive approach error rate percentage">
+    </div>
+    <div class="calc-row">
+      <label for="token-cost-slider">💸 Cost per 1K Tokens ($): <span class="range-val" id="token-cost-val">0.003</span></label>
+      <input type="range" id="token-cost-slider" min="1" max="20" step="1" value="3" aria-label="Cost per thousand tokens in cents">
+    </div>
+    <div class="calc-result" id="calc-result" aria-live="polite">
+      <div class="big" id="calc-savings">$0.00</div>
+      <div id="calc-detail">Estimated daily savings</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SANDBOX TERMINAL SIMULATOR ====== -->
+<section class="terminal-section" id="terminal-sim">
+  <h2>💻 Before vs. After — Terminal Simulator</h2>
+  <div class="terminal-dual">
+    <div class="terminal" id="term-naive">
+      <div class="terminal-header naive-h">❌ Naive Subagent (minimal descriptions)</div>
+      <div class="terminal-body" id="term-naive-body"></div>
+      <button class="terminal-play" onclick="playTerminal()">▶️ Replay</button>
+    </div>
+    <div class="terminal" id="term-resilient">
+      <div class="terminal-header resilient-h">✅ Resilient Subagent (expanded descriptions)</div>
+      <div class="terminal-body" id="term-resilient-body"></div>
+      <button class="terminal-play" onclick="playTerminal()">▶️ Replay</button>
+    </div>
+  </div>
+</section>
+
+<!-- ====== TOKEN SCOREBOARD ====== -->
+<section class="token-section" id="token-scoreboard">
+  <h2>🧠 Input Token Stats &amp; Efficiency Scoreboard</h2>
+  <div class="token-grid">
+    <div class="token-card">
+      <div class="val" aria-label="1 naive coordinator intervention">1</div>
+      <div class="lbl">❌ Naive Coordinator<br>Interventions</div>
+    </div>
+    <div class="token-card">
+      <div class="val" style="color:var(--cyan)">0</div>
+      <div class="lbl">✅ Resilient Coordinator<br>Interventions</div>
+    </div>
+    <div class="token-card">
+      <div class="val">1</div>
+      <div class="lbl">🔽 Interventions<br>Avoided</div>
+    </div>
+    <div class="token-card">
+      <div class="val">500</div>
+      <div class="lbl">📉 Input Tokens<br>Saved</div>
+    </div>
+  </div>
+  <div class="token-insight">
+    <p>💡 <strong>Why this matters:</strong> Every wrong tool call escalates to the coordinator, which re-sends the full context window (~500 tokens) to determine the correct action. Expanded tool descriptions eliminate this overhead entirely by enabling the subagent to make the right choice locally.</p>
+    <p>⚡ <strong>Key insight:</strong> The description IS the contract. When descriptions are minimal and ambiguous, the model has no choice but to guess — and escalate when it guesses wrong. When descriptions are explicit, the model knows exactly which tool to call.</p>
+  </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer class="site-footer" role="contentinfo">
+  <p>📎 <a href="https://github.com/rifaterdemsahin/tool-selection-resilience-demo">github.com/rifaterdemsahin/tool-selection-resilience-demo</a></p>
+  <p>🌐 <a href="https://rifaterdemsahin.github.io/tool-selection-resilience-demo/">Live Demo on GitHub Pages</a></p>
+  <p class="attribution">🤖 Generated by: Auto-Detect (Executing AI Assistant Model) — DeepSeek V4 Flash</p>
+  <p style="margin-top:8px">🎓 Claude AI Architect Exam — Tool Selection Reliability Architecture</p>
+</footer>
+
+<!-- ====== MODAL LIGHTBOX ====== -->
+<div class="modal-overlay" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Enlarged image viewer" onclick="closeLightbox()" onkeydown="if(event.key==='Escape')closeLightbox()" tabindex="-1">
+  <span class="modal-close-hint">Press Esc or click to close</span>
+  <img src="" alt="" id="lightbox-img">
+</div>
+
+<!-- ====== SPEAKING INDICATOR ====== -->
+<div class="speaking-indicator" id="speaking-indicator" aria-live="assertive">
+  <span class="dot"></span>
+  <span id="speaking-text">🔊 Narrating...</span>
+</div>
+
+<script type="module">
+// ========== MODAL LIGHTBOX ==========
+function openLightbox(src) {
+  const modal = document.getElementById('lightbox-modal');
+  const img = document.getElementById('lightbox-img');
+  img.src = src;
+  img.alt = img.alt || 'Enlarged architectural diagram';
+  modal.classList.add('open');
+  modal.focus();
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  const modal = document.getElementById('lightbox-modal');
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+window.openLightbox = openLightbox;
+window.closeLightbox = closeLightbox;
+
+// Escape key handler
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// ========== GSAP CINEMATIC ANIMATION ==========
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!prefersReduced) {
+  window.addEventListener('load', () => {
+    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+
+    // Scene 1: Title
+    tl.from('#scene1-title .scene-title', { opacity: 0, y: 40, duration: 1 })
+      .from('#scene1-title .scene-subtitle', { opacity: 0, y: 20, duration: 0.8 }, '-=0.4')
+      .from('#scene1-title code', { opacity: 0, duration: 0.5 }, '-=0.2');
+
+    // Scene 1b: Problem
+    tl.from('#scene1-challenge .pillar', { opacity: 0, scale: 0.8, stagger: 0.2, duration: 0.6 })
+      .from('#scene1-challenge p:last-of-type', { opacity: 0, duration: 0.5 });
+
+    // Scene 2: Naive fails
+    tl.from('#scene2-naive .scene-badge', { opacity: 0, y: -20, duration: 0.5 })
+      .from('#scene2-naive h2', { opacity: 0, duration: 0.5 }, '-=0.2')
+      .from('#scene2-naive p', { opacity: 0, y: 10, stagger: 0.15, duration: 0.4 })
+      .to('#warning-overlay', { opacity: 1, duration: 0.5 })
+      .to('#warning-overlay .warn-text', { scale: 1.2, duration: 0.3, yoyo: true, repeat: 1 })
+      .to('#warning-overlay', { opacity: 0, duration: 0.8 });
+
+    // Scene 2b: Coordinator intervention
+    tl.from('#scene2-fail p', { opacity: 0, x: -20, stagger: 0.12, duration: 0.4 });
+
+    // Scene 3: Resilient pillars
+    tl.from('#scene3-resilient .scene-badge', { opacity: 0, y: -20, duration: 0.5 })
+      .from('#scene3-resilient h2', { opacity: 0, duration: 0.5 }, '-=0.2')
+      .from('#scene3-resilient .pillar', { opacity: 0, scale: 0.7, stagger: 0.2, duration: 0.6 });
+
+    // Pillar 1
+    tl.from('#scene3-pillar1 h3', { opacity: 0, x: -30, duration: 0.5 })
+      .from('#scene3-pillar1 > .scene-content > div > div', { opacity: 0, y: 20, stagger: 0.2, duration: 0.4 }, '-=0.1');
+
+    // Pillar 2
+    tl.from('#scene3-pillar2 h3', { opacity: 0, x: -30, duration: 0.5 })
+      .from('#scene3-pillar2 > .scene-content > div > div', { opacity: 0, y: 20, stagger: 0.2, duration: 0.4 }, '-=0.1');
+
+    // Pillar 3
+    tl.from('#scene3-pillar3 h3', { opacity: 0, x: -30, duration: 0.5 })
+      .from('#scene3-pillar3 .shield-box', { opacity: 0, scale: 0.5, duration: 0.6 })
+      .to('#scene3-pillar3 .shield-box', { boxShadow: '0 0 40px rgba(0,212,170,0.6)', duration: 0.5, yoyo: true, repeat: 1 });
+
+    // Scene 4: Metrics — count up
+    tl.from('#scene4-metrics .scene-badge', { opacity: 0, duration: 0.5 })
+      .from('#scene4-metrics h2', { opacity: 0, duration: 0.5 }, '-=0.2');
+
+    // Animate metric counters
+    const counters = [
+      { id: 'met-wrong', target: 0, suffix: '' },
+      { id: 'met-correct', target: 100, suffix: '%' },
+      { id: 'met-tokens', target: 500, suffix: '' },
+      { id: 'met-blocked', target: 100, suffix: '%' }
+    ];
+    counters.forEach(c => {
+      const el = document.getElementById(c.id);
+      if (!el) return;
+      const obj = { val: 0 };
+      tl.to(obj, {
+        val: c.target,
+        duration: 1.2,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = Math.round(obj.val) + c.suffix;
+          el.setAttribute('aria-label', Math.round(obj.val) + c.suffix);
+        }
+      }, '-=0.3');
+      el.setAttribute('aria-label', '0' + c.suffix);
+    });
+  });
+}
+
+// ========== WEB SPEECH API ==========
+let synth = window.speechSynthesis;
+let currentUtterance = null;
+let isSpeaking = false;
+let globalNarrating = false;
+let narrationQueue = [];
+let currentNarrationIndex = -1;
+
+// Narration data — loaded from inline (same as narration.js)
+const narrationScripts = [
+  { id: "intro", text: "Tool selection reliability. Claude AI Architect exam question.", selector: "#scene1-title", durationMs: 4000 },
+  { id: "challenge", text: "Agent calls wrong tool. Minimal descriptions cause confusion.", selector: "#scene1-challenge", durationMs: 4000 },
+  { id: "naive", text: "Naive approach. Vague schemas. Wrong tool binding.", selector: "#scene2-naive", durationMs: 4000 },
+  { id: "naive-fail", text: "Lookup order requested. get customer called. Coordinator intervenes.", selector: "#scene2-fail", durationMs: 4000 },
+  { id: "resilient", text: "Resilient solution. Three pillars of semantic separation.", selector: "#scene3-resilient", durationMs: 4000 },
+  { id: "pillar1", text: "Pillar one. Input format patterns. Explicit identifier constraints.", selector: "#scene3-pillar1", durationMs: 3000 },
+  { id: "pillar2", text: "Pillar two. Example queries. Negative examples for boundaries.", selector: "#scene3-pillar2", durationMs: 3000 },
+  { id: "pillar3", text: "Pillar three. Edge cases documented. No more ambiguity.", selector: "#scene3-pillar3", durationMs: 3000 },
+  { id: "metrics", text: "Metrics comparison. Token savings. Zero wrong tool calls.", selector: "#scene4-metrics", durationMs: 6000 },
+  { id: "outro", text: "Key takeaway. Expand descriptions for semantic separation.", selector: "#step-outro", durationMs: 4000 }
+];
+
+function showSpeakingIndicator(text) {
+  const ind = document.getElementById('speaking-indicator');
+  document.getElementById('speaking-text').textContent = text;
+  ind.classList.add('active');
+}
+
+function hideSpeakingIndicator() {
+  document.getElementById('speaking-indicator').classList.remove('active');
+}
+
+function highlightSection(selector) {
+  // Remove all highlights
+  document.querySelectorAll('.active-highlight').forEach(el => el.classList.remove('active-highlight'));
+  const el = document.querySelector(selector);
+  if (el) {
+    el.classList.add('active-highlight');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function speak(text, selector) {
+  if (!synth) return;
+  synth.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 0.9;
+  utterance.pitch = 1.1;
+  utterance.volume = 1;
+
+  isSpeaking = true;
+  currentUtterance = utterance;
+  highlightSection(selector);
+  showSpeakingIndicator('🔊 ' + text);
+
+  utterance.onend = () => {
+    isSpeaking = false;
+    currentUtterance = null;
+    hideSpeakingIndicator();
+    // Remove highlight
+    document.querySelectorAll('.active-highlight').forEach(el => el.classList.remove('active-highlight'));
+    // Advance global narration
+    if (globalNarrating && narrationQueue.length > 0) {
+      playNextNarration();
+    }
+  };
+
+  utterance.onerror = () => {
+    isSpeaking = false;
+    currentUtterance = null;
+    hideSpeakingIndicator();
+  };
+
+  // Track boundaries for scroll sync
+  utterance.onboundary = (e) => {
+    if (e.charIndex !== undefined) {
+      const el = document.querySelector(selector);
+      if (el) {
+        el.classList.add('active-highlight');
+      }
+    }
+  };
+
+  synth.speak(utterance);
+}
+
+window.speakSection = function(narrationId, btn) {
+  const el = document.getElementById(narrationId);
+  if (!el) return;
+  const text = el.textContent.trim();
+  // Find parent step-card for selector
+  const card = btn.closest('.step-card');
+  const selector = card ? '#' + card.id : '#walkthrough';
+  speak(text, selector);
+};
+
+window.toggleGlobalNarration = function() {
+  const btn = document.getElementById('global-narrate-btn');
+  if (globalNarrating) {
+    globalNarrating = false;
+    narrationQueue = [];
+    btn.textContent = '🔊 Read Walkthrough';
+    btn.classList.remove('paused');
+    if (synth) synth.cancel();
+    hideSpeakingIndicator();
+    document.querySelectorAll('.active-highlight').forEach(el => el.classList.remove('active-highlight'));
+  } else {
+    globalNarrating = true;
+    narrationQueue = [...narrationScripts];
+    btn.textContent = '⏸️ Pause';
+    btn.classList.add('paused');
+    playNextNarration();
+  }
+};
+
+function playNextNarration() {
+  if (!globalNarrating || narrationQueue.length === 0) {
+    globalNarrating = false;
+    const btn = document.getElementById('global-narrate-btn');
+    btn.textContent = '🔊 Read Walkthrough';
+    btn.classList.remove('paused');
+    return;
+  }
+  const script = narrationQueue.shift();
+  speak(script.text, script.selector);
+}
+
+// ========== INTERACTIVE CALCULATOR ==========
+function updateCalculator() {
+  const queries = parseInt(document.getElementById('queries-slider').value);
+  const errorRate = parseInt(document.getElementById('error-rate-slider').value) / 100;
+  const costPer1k = parseInt(document.getElementById('token-cost-slider').value) / 1000;
+
+  document.getElementById('queries-val').textContent = queries;
+  document.getElementById('error-rate-val').textContent = Math.round(errorRate * 100);
+  document.getElementById('token-cost-val').textContent = '$' + costPer1k.toFixed(3);
+
+  const wrongCalls = Math.round(queries * errorRate);
+  const tokensWasted = wrongCalls * 500; // ~500 tokens per wrong call
+  const dailySavings = (tokensWasted / 1000) * costPer1k;
+  const annualSavings = dailySavings * 365;
+
+  document.getElementById('calc-savings').textContent = '$' + dailySavings.toFixed(3);
+  document.getElementById('calc-detail').textContent =
+    `${wrongCalls} wrong calls/day × 500 tokens = ${tokensWasted} tokens saved daily | ~$${annualSavings.toFixed(0)}/year`;
+}
+
+document.getElementById('queries-slider').addEventListener('input', updateCalculator);
+document.getElementById('error-rate-slider').addEventListener('input', updateCalculator);
+document.getElementById('token-cost-slider').addEventListener('input', updateCalculator);
+updateCalculator();
+
+// ========== TERMINAL SIMULATOR ==========
+const naiveLines = [
+  '> Processing: "check my order #ORD-12345"',
+  '> Extracted identifier: ORD-12345',
+  '> Loading minimal tool schemas...',
+  '> get_customer: "Retrieves customer information"',
+  '> lookup_order: "Retrieves order details"',
+  '> ⚠️  Ambiguous — both accept "identifier"',
+  '> Selected: get_customer("ORD-12345")',
+  '> Executing get_customer...',
+  '> ❌ FatalError: Wrong tool — ORD prefix',
+  '> 🔄 Escalating to coordinator...',
+  '> 📤 Context resent (~500 tokens wasted)',
+];
+
+const resilientLines = [
+  '> Processing: "check my order #ORD-12345"',
+  '> Extracted identifier: ORD-12345',
+  '> Loading expanded tool schemas...',
+  '> get_customer: ONLY for CUST-XXXX pattern',
+  '> lookup_order: ONLY for ORD-XXXXX pattern',
+  '> Pattern matched: /^ORD-\\d{5}$/',
+  '> Selected: lookup_order("ORD-12345")',
+  '> Executing lookup_order...',
+  '> ✅ Status: shipped | Total: $129.99',
+  '> ✔️ 0 coordinator interventions',
+];
+
+let terminalRunning = false;
+
+async function typeText(element, lines, className, delay = 60) {
+  element.innerHTML = '';
+  for (const line of lines) {
+    if (!terminalRunning) return;
+    const lineDiv = document.createElement('div');
+    lineDiv.className = className;
+    element.appendChild(lineDiv);
+
+    for (const char of line) {
+      if (!terminalRunning) return;
+      lineDiv.textContent += char;
+      await new Promise(r => setTimeout(r, delay));
+    }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  // Blinking cursor at end
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  cursor.textContent = '▌';
+  element.appendChild(cursor);
+}
+
+window.playTerminal = async function() {
+  if (terminalRunning) {
+    terminalRunning = false;
+    await new Promise(r => setTimeout(r, 300));
+  }
+  terminalRunning = true;
+  const naiveBody = document.getElementById('term-naive-body');
+  const resilientBody = document.getElementById('term-resilient-body');
+
+  await Promise.all([
+    typeText(naiveBody, naiveLines, 'line-naive', 50),
+    typeText(resilientBody, resilientLines, 'line-resilient', 50)
+  ]);
+
+  terminalRunning = false;
+};
+
+// Auto-play terminal on load
+setTimeout(() => playTerminal(), 1500);
+
+console.log('🔍 Tool Selection Resilience Demo — Ready');
+console.log('🤖 Built by Auto-Detect (Executing AI Assistant Model) — DeepSeek V4 Flash');
+console.log('🎓 Claude AI Architect Exam | Run: node demo.js');
+</script>
+</body>
+</html>

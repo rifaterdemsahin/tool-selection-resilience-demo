@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" font-family="system-ui,sans-serif">
+  <rect width="800" height="350" fill="#12122a" rx="12"/>
+  <text x="400" y="30" text-anchor="middle" fill="#00d4aa" font-size="18" font-weight="bold">🎬 Cinematic Animation Pipeline — GSAP + Remotion</text>
+
+  <!-- GSAP branch -->
+  <rect x="20" y="55" width="350" height="130" rx="8" fill="rgba(0,212,170,0.05)" stroke="#00d4aa" stroke-width="2"/>
+  <text x="195" y="80" text-anchor="middle" fill="#00d4aa" font-size="14" font-weight="bold">🌐 Browser Playback (GSAP)</text>
+  <text x="40" y="100" fill="#888" font-size="11">• gsap.timeline() — 4 cinematic scenes</text>
+  <text x="40" y="118" fill="#888" font-size="11">• Auto-play on window.onload</text>
+  <text x="40" y="136" fill="#888" font-size="11">• Dark tech aesthetic (cyan/crimson)</text>
+  <text x="40" y="154" fill="#888" font-size="11">• Fade, slide, scale, count-up effects</text>
+  <text x="40" y="172" fill="#00d4aa" font-size="11">Output: index.html — any browser</text>
+
+  <!-- Remotion branch -->
+  <rect x="430" y="55" width="350" height="130" rx="8" fill="rgba(168,85,247,0.05)" stroke="#a855f7" stroke-width="2"/>
+  <text x="605" y="80" text-anchor="middle" fill="#a855f7" font-size="14" font-weight="bold">🎞️ Programmatic Rendering (Remotion)</text>
+  <text x="450" y="100" fill="#888" font-size="11">• React compositions (Scene1–FullVideo)</text>
+  <text x="450" y="118" fill="#888" font-size="11">• spring() animations for smooth motion</text>
+  <text x="450" y="136" fill="#888" font-size="11">• 1920×1080 at 30fps</text>
+  <text x="450" y="154" fill="#888" font-size="11">• npm run render:all → exports/*.mp4</text>
+  <text x="450" y="172" fill="#a855f7" font-size="11">Output: 5 scene MP4s + 1 full video</text>
+
+  <!-- Common assets -->
+  <rect x="100" y="210" width="600" height="60" rx="8" fill="rgba(240,192,64,0.05)" stroke="#f0c040" stroke-width="2"/>
+  <text x="400" y="235" text-anchor="middle" fill="#f0c040" font-size="14" font-weight="bold">🖼️ Shared Visual Assets (docs/step-images/)</text>
+  <text x="400" y="258" text-anchor="middle" fill="#888" font-size="11">Both rendering paths use the same generated images — zero text rephrasing what graphics already show</text>
+
+  <!-- Pipeline arrows -->
+  <line x1="195" y1="185" x2="195" y2="210" stroke="#00d4aa" stroke-width="1.5" marker-end="url(#arrCyan)"/>
+  <line x1="605" y1="185" x2="605" y2="210" stroke="#a855f7" stroke-width="1.5" marker-end="url(#arrPurp)"/>
+
+  <defs>
+    <marker id="arrCyan" markerWidth="8" markerHeight="6" refX="4" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#00d4aa"/></marker>
+    <marker id="arrPurp" markerWidth="8" markerHeight="6" refX="4" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a855f7"/></marker>
+  </defs>
+
+  <!-- Bottom description -->
+  <text x="400" y="320" text-anchor="middle" fill="#888" font-size="11">Show Don't Tell: ≤7 words of on-screen text per concept. Icons, arrows, color-coded flows do the explaining.</text>
+</svg>

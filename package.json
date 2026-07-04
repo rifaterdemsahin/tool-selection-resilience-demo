@@ -1,0 +1,20 @@
+{
+  "name": "tool-selection-resilience-demo",
+  "version": "1.0.0",
+  "description": "🔍 Architectural demonstration: improving AI agent tool selection reliability through expanded tool description schemas",
+  "type": "module",
+  "main": "demo.js",
+  "scripts": {
+    "start": "node demo.js",
+    "naive": "node demo.js --naive",
+    "resilient": "node demo.js --resilient",
+    "benchmark": "node demo.js",
+    "prepare": "echo 'dry-run: OK'"
+  },
+  "keywords": ["ai", "agent", "tool-selection", "architecture", "resilience", "claude-exam"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Auto-Detect (Executing AI Assistant Model) — DeepSeek V4 Flash"
+}
